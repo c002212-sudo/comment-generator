@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="評語產生器" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>學生評語選標籤工具（免 API Key）</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    button, input, textarea {
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #a7f3d0;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .count-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .count-box input {
+      width: 58px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+    }
+
+    .count-box input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-dark {
+      background: #111827;
+      color: #fff;
+    }
+    .btn-dark:hover { background: #1f2937; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-outline:hover { background: var(--surface-soft); border-color: var(--border-strong); }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover { background: #047857; }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+    }
+    .btn-ghost-danger:hover { background: var(--rose-soft); color: var(--rose); }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Workflow Banner */
+    .workflow-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .setting-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .seg button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .workflow-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .seat-grid { grid-template-columns: repeat(6, 1fr); max-height: 240px; }
+      .tag-pill { padding: 10px 15px; font-size: 14px; }
+      .btn { padding: 11px 16px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fcfcfd;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Left: Seat Grid */
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .seat-grid {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 470px;
+      overflow-y: auto;
+    }
+
+    .seat-btn {
+      aspect-ratio: 1;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .seat-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .seat-btn.has-tags {
+      background: var(--blue-soft);
+      border-color: #93c5fd;
+      color: var(--blue);
+    }
+
+    .seat-btn.has-comment {
+      background: var(--green-soft);
+      border-color: #6ee7b7;
+      color: var(--green);
+    }
+
+    .seat-btn.active {
+      background: #111827;
+      border-color: #111827;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.25);
+      transform: scale(1.05);
+      z-index: 2;
+    }
+
+    .card-footer-mini {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Right: Tags */
+    .tag-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .section-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-head.pos { color: var(--blue); }
+    .section-head.imp { color: var(--rose); }
+    .section-head.cus { color: var(--primary); }
+
+    .tag-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #374151;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-family: inherit;
+    }
+
+    .tag-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+    }
+
+    .tag-pill.pos.selected {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.22);
+    }
+
+    .tag-pill.imp.selected {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(225, 29, 72, 0.22);
+    }
+
+    .custom-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .custom-chip {
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .custom-chip button.label-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .custom-chip.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .custom-chip.selected button.label-btn {
+      color: #fff;
+    }
+
+    .custom-chip button.del-btn {
+      border: none;
+      border-left: 1px solid rgba(0, 0, 0, 0.08);
+      background: transparent;
+      padding: 0 8px;
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .custom-chip.selected button.del-btn {
+      color: rgba(255, 255, 255, 0.8);
+      border-left-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .custom-chip button.del-btn:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .custom-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .text-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Current Student Editor */
+    .editor-card {
+      margin-top: 18px;
+    }
+
+    .comment-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      padding: 16px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+      display: block;
+    }
+
+    .comment-textarea::placeholder {
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* Results Table */
+    .results-card {
+      margin-top: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafbff; }
+
+    .seat-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      width: 72px;
+    }
+
+    .tag-mini {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      margin: 0 4px 4px 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+    }
+
+    .modal-body textarea {
+      width: 100%;
+      height: 240px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      line-height: 1.6;
+      outline: none;
+      resize: vertical;
+      background: var(--surface-soft);
+    }
+
+    .modal-body textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: var(--surface-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">評</div>
+        <div>
+          <h1>
+            學生評語選標籤工具
+            <span class="badge">免 API Key · 不限人數</span>
+          </h1>
+          <p>勾選完所有學生標籤 → 一鍵複製貼給 AI 一次寫完 → 貼回匯入或直接匯出 Excel</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="count-box">
+          <span>學生總數</span>
+          <input id="totalStudentsInput" type="number" min="1" value="30" />
+          <span>人</span>
+        </div>
+        <button id="openImportBtn" class="btn btn-outline">貼回 AI 評語</button>
+        <button id="copyForAiBtn" class="btn btn-primary">一鍵複製給 AI 寫評語</button>
+      </div>
+    </header>
+
+    <!-- Settings Bar -->
+    <section class="workflow-bar">
+      <div class="settings-group">
+        <div class="setting-item">
+          <span class="setting-label">語氣</span>
+          <div id="toneButtons" class="seg"></div>
+        </div>
+        <div class="setting-item">
+          <span class="setting-label">字數</span>
+          <div id="wordCountButtons" class="seg"></div>
+        </div>
+      </div>
+      <div class="workflow-actions">
+        <button id="exportPromptJsonBtn" class="btn btn-outline btn-sm" title="把已選標籤存成檔案，直接放進資料夾讓 AI 讀">匯出待寫名單 (.txt)</button>
+        <button id="clearAllBtn" class="btn btn-ghost-danger btn-sm">全部重置</button>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="main-grid">
+      <!-- Left: Seat List -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">學生座號</div>
+            <div id="summaryText" class="card-sub">已選標籤 0 人 · 已有評語 0 人</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:#3b82f6"></i>已選</span>
+            <span><i class="dot" style="background:#10b981"></i>完成</span>
+          </div>
+        </div>
+        <div id="seatGrid" class="seat-grid"></div>
+        <div class="card-footer-mini">
+          <span id="currentSeatStatus">目前：1 號</span>
+          <button id="clearCurrentTagsBtn" class="btn btn-ghost-danger btn-sm" style="padding:3px 8px;">清空此生標籤</button>
+        </div>
+      </section>
+
+      <!-- Right: Tag Picker -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div id="tagTitle" class="card-title">1 號 標籤選擇</div>
+            <div id="tagCountSub" class="card-sub">已選取 0 個標籤</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="prevBtn" class="btn btn-outline btn-sm">← 上一位</button>
+            <button id="nextBtn" class="btn btn-dark btn-sm">下一位 →</button>
+          </div>
+        </div>
+
+        <div class="tag-body">
+          <div>
+            <div class="section-head pos">優點表現</div>
+            <div id="positiveTags" class="tag-wrap"></div>
+          </div>
+
+          <div>
+            <div class="section-head imp">成長建議</div>
+            <div id="improvementTags" class="tag-wrap"></div>
+          </div>
+
+          <div class="custom-box">
+            <div class="section-head cus" style="margin-bottom:8px;">自定義標籤（全班共用）</div>
+            <div id="customTags" class="tag-wrap"></div>
+            <div class="custom-input-row">
+              <input id="newTagInput" class="text-input" type="text" placeholder="輸入自訂詞彙（例如：熱愛閱讀、數學進步多），按 Enter 新增..." />
+              <button id="addTagBtn" class="btn btn-primary btn-sm">＋ 新增</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Individual Comment Editor -->
+    <section class="card editor-card">
+      <div class="card-header">
+        <div>
+          <div id="editorTitle" class="card-title">1 號 評語編輯</div>
+          <div class="card-sub">貼回 AI 產生的評語後，可在此逐一微調或複製</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="copyOneBtn" class="btn btn-outline btn-sm">複製此筆</button>
+          <button id="clearOneCommentBtn" class="btn btn-ghost-danger btn-sm">清除此筆</button>
+        </div>
+      </div>
+      <textarea id="commentTextarea" class="comment-textarea" placeholder="這裡會顯示此座號的評語（選完所有學生標籤後，按右上角「一鍵複製給 AI 寫評語」，貼給我就能一次全部生成）..."></textarea>
+    </section>
+
+    <!-- Results Table -->
+    <section id="resultsCard" class="card results-card hidden">
+      <div class="card-header">
+        <div>
+          <div id="resultsTitle" class="card-title">已完成評語列表</div>
+          <div class="card-sub">可單筆複製，或一次匯出成 Excel / 文字檔</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="exportCsvBtn" class="btn btn-green btn-sm">匯出 Excel (.csv)</button>
+          <button id="exportTxtBtn" class="btn btn-outline btn-sm">匯出文字檔 (.txt)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>座號</th>
+              <th>已選標籤</th>
+              <th>評語內容</th>
+              <th style="width:90px; text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Import AI Comments Modal -->
+  <div id="importModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="card-title">貼回 AI 寫好的評語</div>
+          <div class="card-sub">直接整段貼上 AI 回覆的「座號：評語」內容，系統會自動對應回每位學生</div>
+        </div>
+        <button id="closeImportBtn" class="btn btn-ghost-danger btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="importTextarea" placeholder="支援格式範例：
+1號：該生學習態度認真，課堂上專心聽講，期許未來能更加主動提問。
+2號：熱心助人且富有責任感，與同學相處融洽，繼續保持！
+
+（也支援「座號 1：...」或「1. ...」格式）"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="cancelImportBtn" class="btn btn-outline">取消</button>
+        <button id="confirmImportBtn" class="btn btn-primary">自動填入各座號</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'teacher_comment_picker_no_api_v2';
+
+    const PRESET_TAGS = {
+      positive: [
+        "學習認真", "樂於助人", "領導力強", "品學兼優", "創意豐富",
+        "守時負責", "進步神速", "體育優異", "熱心公務", "思考敏捷",
+        "禮貌周到", "情緒穩定", "藝術才華", "邏輯清晰", "團隊合作",
+        "主動學習", "善於表達", "觀察敏銳", "執行力強", "處事沉穩",
+        "樂觀開朗", "求知欲強", "關懷弱勢", "勇於嘗試", "思維嚴謹"
+      ],
+      improvement: [
+        "需更專注", "減少遲到", "注意整潔", "加強數理", "提升耐心",
+        "作息規律", "主動提問", "友愛同學", "發言積極", "細心檢查",
+        "情緒管理", "減少分心", "加強閱讀", "體能鍛鍊", "寫作訓練",
+        "自信建立", "人際互動", "時間管理", "桌面整潔", "作業繳交",
+        "遵守常規", "減少依賴", "控制情緒", "提升積極性", "增強抗壓"
+      ]
+    };
+
+    const TONES = ["正面鼓勵", "中肯建議", "嚴謹叮嚀", "溫暖感性", "日常口語"];
+    const WORD_COUNTS = ["30字內", "30-50字", "50-80字", "80-120字", "120-160字"];
+
+    let state = {
+      totalStudents: 30,
+      currentId: 1,
+      studentsData: {},
+      customTags: [],
+      tone: "正面鼓勵",
+      wordCount: "30-50字"
+    };
+
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+      if (!state.totalStudents || state.totalStudents < 1) state.totalStudents = 30;
+      if (!state.currentId || state.currentId < 1) state.currentId = 1;
+      if (!state.studentsData) state.studentsData = {};
+      if (!Array.isArray(state.customTags)) state.customTags = [];
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getStudent(id) {
+      return state.studentsData[id] || { tags: [], comment: "" };
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function buildAiPrompt() {
+      const entries = Object.entries(state.studentsData)
+        .filter(([id, d]) => parseInt(id, 10) <= state.totalStudents && d.tags && d.tags.length > 0 && !(d.comment && d.comment.trim()))
+        .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+
+      const allTagged = Object.entries(state.studentsData)
+        .filter(([id, d]) => parseInt(id, 10) <= state.totalStudents && d.tags && d.tags.length > 0)
+        .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+
+      const targets = entries.length > 0 ? entries : allTagged;
+      if (targets.length === 0) return null;
+
+      let lines = [
+        `請幫我根據以下學生標籤撰寫學期評語（共 ${targets.length} 位，不限人數一次寫完）：`,
+        `- 語氣：${state.tone}`,
+        `- 字數：每位 ${state.wordCount}`,
+        `- 規則：不要在評語內文提到座號或學生姓名，語句自然流暢、避免每位都用相同句型開頭。`,
+        `- 回覆格式請嚴格使用「座號號：評語內容」（一行一位），方便我一鍵貼回工具，並可順便幫我存成 Excel 檔：`,
+        ``
+      ];
+      targets.forEach(([id, d]) => {
+        lines.push(`${id}號：${d.tags.join('、')}`);
+      });
+      return { text: lines.join('\n'), count: targets.length };
+    }
+
+    function parseAndImportComments(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      let count = 0;
+      let lastId = null;
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        // 匹配：1號：... / 座號1：... / 1. ... / 1：...
+        const m = trimmed.match(/^(?:座號\s*)?(\d{1,3})\s*(?:號)?\s*[：:.、\-\s]\s*(.+)$/);
+        if (m) {
+          const id = parseInt(m[1], 10);
+          const comment = m[2].trim();
+          if (id >= 1 && comment) {
+            const cur = getStudent(id);
+            state.studentsData[id] = { ...cur, comment };
+            if (id > state.totalStudents) state.totalStudents = id;
+            lastId = id;
+            count++;
+          }
+        } else if (lastId !== null && !trimmed.startsWith('---')) {
+          // 續行內容附加到前一位
+          const cur = getStudent(lastId);
+          state.studentsData[lastId] = { ...cur, comment: (cur.comment ? cur.comment + '\n' : '') + trimmed };
+        }
+      });
+
+      if (count > 0) {
+        saveState();
+        renderAll();
+      }
+      return count;
+    }
+
+    // --- Render ---
+    function renderSeatGrid() {
+      const grid = document.getElementById('seatGrid');
+      let tagged = 0, done = 0;
+      let html = '';
+
+      for (let i = 1; i <= state.totalStudents; i++) {
+        const d = state.studentsData[i];
+        const hasTags = d?.tags?.length > 0;
+        const hasComment = d?.comment?.trim().length > 0;
+        if (hasTags) tagged++;
+        if (hasComment) done++;
+
+        const classes = ['seat-btn'];
+        if (state.currentId === i) classes.push('active');
+        else if (hasComment) classes.push('has-comment');
+        else if (hasTags) classes.push('has-tags');
+
+        html += `<button class="${classes.join(' ')}" data-seat="${i}">${i}</button>`;
+      }
+
+      grid.innerHTML = html;
+      document.getElementById('summaryText').textContent = `已選標籤 ${tagged} 人 · 已有評語 ${done} 人`;
+      document.getElementById('currentSeatStatus').textContent = `目前檢視：${state.currentId} 號`;
+    }
+
+    function renderTags() {
+      const cur = getStudent(state.currentId);
+      document.getElementById('tagTitle').textContent = `${state.currentId} 號 標籤選擇`;
+      document.getElementById('tagCountSub').textContent = `已選取 ${cur.tags.length} 個標籤`;
+
+      document.getElementById('positiveTags').innerHTML = PRESET_TAGS.positive.map(tag => {
+        const sel = cur.tags.includes(tag) ? 'selected' : '';
+        return `<button class="tag-pill pos ${sel}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+      }).join('');
+
+      document.getElementById('improvementTags').innerHTML = PRESET_TAGS.improvement.map(tag => {
+        const sel = cur.tags.includes(tag) ? 'selected' : '';
+        return `<button class="tag-pill imp ${sel}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+      }).join('');
+
+      const cusWrap = document.getElementById('customTags');
+      if (state.customTags.length === 0) {
+        cusWrap.innerHTML = `<span style="font-size:12px; color:#9ca3af; font-weight:600;">尚無自訂標籤，可在下方輸入新增。</span>`;
+      } else {
+        cusWrap.innerHTML = state.customTags.map(tag => {
+          const sel = cur.tags.includes(tag) ? 'selected' : '';
+          return `
+            <span class="custom-chip ${sel}">
+              <button class="label-btn" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>
+              <button class="del-btn" data-del-tag="${escapeHtml(tag)}" title="刪除">×</button>
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderSettings() {
+      document.getElementById('toneButtons').innerHTML = TONES.map(t =>
+        `<button class="${state.tone === t ? 'active' : ''}" data-tone="${t}">${t}</button>`
+      ).join('');
+      document.getElementById('wordCountButtons').innerHTML = WORD_COUNTS.map(w =>
+        `<button class="${state.wordCount === w ? 'active' : ''}" data-wc="${w}">${w}</button>`
+      ).join('');
+    }
+
+    function renderEditor() {
+      const cur = getStudent(state.currentId);
+      document.getElementById('editorTitle').textContent = `${state.currentId} 號 評語編輯`;
+      document.getElementById('commentTextarea').value = cur.comment || '';
+    }
+
+    function renderResults() {
+      const entries = Object.entries(state.studentsData)
+        .filter(([_, d]) => d.comment && d.comment.trim())
+        .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+
+      const card = document.getElementById('resultsCard');
+      if (entries.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('resultsTitle').textContent = `已完成評語列表（共 ${entries.length} 筆）`;
+
+      document.getElementById('resultsBody').innerHTML = entries.map(([id, d]) => `
+        <tr>
+          <td class="seat-num">${id} 號</td>
+          <td style="max-width:220px;">${(d.tags || []).map(t => `<span class="tag-mini">${escapeHtml(t)}</span>`).join('')}</td>
+          <td style="white-space:pre-wrap; line-height:1.7;">${escapeHtml(d.comment)}</td>
+          <td style="text-align:center;">
+            <button class="btn btn-outline btn-sm" data-copy-seat="${id}">複製</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      document.getElementById('totalStudentsInput').value = state.totalStudents;
+      renderSeatGrid();
+      renderTags();
+      renderSettings();
+      renderEditor();
+      renderResults();
+    }
+
+    function selectSeat(id) {
+      state.currentId = Math.max(1, Math.min(state.totalStudents, id));
+      saveState();
+      renderSeatGrid();
+      renderTags();
+      renderEditor();
+    }
+
+    function toggleTag(tag) {
+      const cur = getStudent(state.currentId);
+      const exists = cur.tags.includes(tag);
+      const nextTags = exists ? cur.tags.filter(t => t !== tag) : [...cur.tags, tag];
+      state.studentsData[state.currentId] = { ...cur, tags: nextTags };
+      saveState();
+      renderSeatGrid();
+      renderTags();
+    }
+
+    function addCustomTag() {
+      const input = document.getElementById('newTagInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.customTags.includes(val)) {
+        state.customTags.push(val);
+        saveState();
+      }
+      input.value = '';
+      renderTags();
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Events ---
+    document.getElementById('totalStudentsInput').addEventListener('change', (e) => {
+      const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+      state.totalStudents = val;
+      if (state.currentId > val) state.currentId = val;
+      e.target.value = val;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('seatGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-seat]');
+      if (btn) selectSeat(parseInt(btn.dataset.seat, 10));
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (state.currentId > 1) selectSeat(state.currentId - 1);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (state.currentId < state.totalStudents) selectSeat(state.currentId + 1);
+    });
+
+    ['positiveTags', 'improvementTags', 'customTags'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-tag]');
+        if (del) {
+          state.customTags = state.customTags.filter(t => t !== del.dataset.delTag);
+          saveState();
+          renderTags();
+          return;
+        }
+        const tagBtn = e.target.closest('[data-tag]');
+        if (tagBtn) toggleTag(tagBtn.dataset.tag);
+      });
+    });
+
+    document.getElementById('addTagBtn').addEventListener('click', addCustomTag);
+    document.getElementById('newTagInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addCustomTag();
+    });
+
+    document.getElementById('toneButtons').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tone]');
+      if (btn) { state.tone = btn.dataset.tone; saveState(); renderSettings(); }
+    });
+
+    document.getElementById('wordCountButtons').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-wc]');
+      if (btn) { state.wordCount = btn.dataset.wc; saveState(); renderSettings(); }
+    });
+
+    document.getElementById('commentTextarea').addEventListener('input', (e) => {
+      const cur = getStudent(state.currentId);
+      state.studentsData[state.currentId] = { ...cur, comment: e.target.value };
+      saveState();
+      renderSeatGrid();
+      renderResults();
+    });
+
+    document.getElementById('copyOneBtn').addEventListener('click', async () => {
+      const c = getStudent(state.currentId).comment;
+      if (!c) return showToast('此座號目前沒有評語可複製');
+      await copyText(c);
+      showToast(`已複製 ${state.currentId} 號評語`);
+    });
+
+    document.getElementById('clearOneCommentBtn').addEventListener('click', () => {
+      const cur = getStudent(state.currentId);
+      state.studentsData[state.currentId] = { ...cur, comment: '' };
+      saveState();
+      renderSeatGrid();
+      renderEditor();
+      renderResults();
+    });
+
+    document.getElementById('clearCurrentTagsBtn').addEventListener('click', () => {
+      const cur = getStudent(state.currentId);
+      state.studentsData[state.currentId] = { ...cur, tags: [] };
+      saveState();
+      renderSeatGrid();
+      renderTags();
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (!confirm('確定要清空所有學生的標籤與評語嗎？（自訂標籤會保留）')) return;
+      state.studentsData = {};
+      saveState();
+      renderAll();
+      showToast('已重置所有學生資料');
+    });
+
+    document.getElementById('copyForAiBtn').addEventListener('click', async () => {
+      const built = buildAiPrompt();
+      if (!built) return showToast('請先至少幫一位學生勾選標籤！');
+      await copyText(built.text);
+      showToast(`已複製 ${built.count} 位學生名單！直接貼到聊天室給我就能幫您寫評語`);
+    });
+
+    document.getElementById('exportPromptJsonBtn').addEventListener('click', () => {
+      const built = buildAiPrompt();
+      if (!built) return showToast('請先至少幫一位學生勾選標籤！');
+      downloadFile(built.text, `待寫評語名單_${new Date().toISOString().slice(0, 10)}.txt`, 'text/plain;charset=utf-8;');
+      showToast(`已下載 ${built.count} 位學生的待寫名單`);
+    });
+
+    // Import modal
+    const modal = document.getElementById('importModal');
+    const closeModal = () => modal.classList.remove('open');
+    document.getElementById('openImportBtn').addEventListener('click', () => {
+      document.getElementById('importTextarea').value = '';
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('importTextarea').focus(), 50);
+    });
+    document.getElementById('closeImportBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelImportBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('confirmImportBtn').addEventListener('click', () => {
+      const raw = document.getElementById('importTextarea').value;
+      const count = parseAndImportComments(raw);
+      if (count === 0) {
+        showToast('沒有辨識到「座號：評語」格式，請確認貼上的內容');
+        return;
+      }
+      closeModal();
+      showToast(`成功匯入 ${count} 位學生的評語！`);
+    });
+
+    // Table copy & export
+    document.getElementById('resultsBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-copy-seat]');
+      if (btn) {
+        const id = btn.dataset.copySeat;
+        await copyText(getStudent(id).comment);
+        showToast(`已複製 ${id} 號評語`);
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const entries = Object.entries(state.studentsData)
+        .filter(([_, d]) => d.comment && d.comment.trim())
+        .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+      if (!entries.length) return;
+      let csv = "\ufeff座號,標籤,評語\n";
+      entries.forEach(([id, d]) => {
+        csv += `${id},"${(d.tags || []).join('、').replace(/"/g, '""')}","${d.comment.replace(/"/g, '""')}"\n`;
+      });
+      downloadFile(csv, `學生評語_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+    });
+
+    document.getElementById('exportTxtBtn').addEventListener('click', () => {
+      const entries = Object.entries(state.studentsData)
+        .filter(([_, d]) => d.comment && d.comment.trim())
+        .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+      if (!entries.length) return;
+      let txt = "學生期末評語總覽\n\n";
+      entries.forEach(([id, d]) => { txt += `座號 ${id}：\n${d.comment}\n\n------------------\n\n`; });
+      downloadFile(txt, `學生評語_${new Date().toISOString().slice(0, 10)}.txt`, 'text/plain;charset=utf-8;');
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
