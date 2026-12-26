@@ -734,7 +734,7 @@
           <span>人</span>
         </div>
         <button id="openImportBtn" class="btn btn-outline">貼回 AI 評語</button>
-        <button id="copyForAiBtn" class="btn btn-primary">一鍵複製給 AI 寫評語</button>
+        <button id="copyForAiBtn" class="btn btn-primary">一鍵複製給 AI 寫評語＋產 Excel</button>
       </div>
     </header>
 
@@ -980,12 +980,14 @@
       const targets = entries.length > 0 ? entries : allTagged;
       if (targets.length === 0) return null;
 
+      const today = new Date().toISOString().slice(0, 10);
       let lines = [
-        `請幫我根據以下學生標籤撰寫學期評語（共 ${targets.length} 位，不限人數一次寫完）：`,
+        `請幫我根據以下學生標籤撰寫學期評語（共 ${targets.length} 位，一次全部寫完）：`,
         `- 語氣：${state.tone}`,
         `- 字數：每位 ${state.wordCount}`,
         `- 規則：不要在評語內文提到座號或學生姓名，語句自然流暢、避免每位都用相同句型開頭。`,
-        `- 回覆格式請嚴格使用「座號號：評語內容」（一行一位），方便我一鍵貼回工具，並可順便幫我存成 Excel 檔：`,
+        `- 【必做】請直接幫我製作成整理好的 Excel 檔（.xlsx），檔名為「學生學期評語_${today}.xlsx」，欄位包含「座號」、「選取標籤」、「學期評語」，並套用自動換行、適當欄寬與標題列樣式。`,
+        `- 回覆時也請附上「座號號：評語內容」（一行一位）的純文字清單，方便我需要時貼回網頁工具。`,
         ``
       ];
       targets.forEach(([id, d]) => {
@@ -1272,7 +1274,7 @@
       const built = buildAiPrompt();
       if (!built) return showToast('請先至少幫一位學生勾選標籤！');
       await copyText(built.text);
-      showToast(`已複製 ${built.count} 位學生名單！直接貼到聊天室給我就能幫您寫評語`);
+      showToast(`已複製 ${built.count} 位名單（含製作 Excel 指令）！貼給我送出就會直接幫您寫完並產出 Excel 檔`);
     });
 
     document.getElementById('exportPromptJsonBtn').addEventListener('click', () => {
