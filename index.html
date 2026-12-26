@@ -751,6 +751,9 @@
         </div>
       </div>
       <div class="workflow-actions">
+        <button id="exportBackupBtn" class="btn btn-outline btn-sm" title="將目前所有進度存成備份檔，可跨裝置繼續編輯">備份進度</button>
+        <button id="importBackupBtn" class="btn btn-outline btn-sm" title="載入先前存下的進度備份檔 (.json)">載入進度</button>
+        <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
         <button id="exportPromptJsonBtn" class="btn btn-outline btn-sm" title="把已選標籤存成檔案，直接放進資料夾讓 AI 讀">匯出待寫名單 (.txt)</button>
         <button id="clearAllBtn" class="btn btn-ghost-danger btn-sm">全部重置</button>
       </div>
@@ -1275,6 +1278,56 @@
       if (!built) return showToast('請先至少幫一位學生勾選標籤！');
       await copyText(built.text);
       showToast(`已複製 ${built.count} 位名單（含製作 Excel 指令）！貼給我送出就會直接幫您寫完並產出 Excel 檔`);
+    });
+
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const backup = {
+        backupVersion: 1,
+        exportedAt: new Date().toISOString(),
+        ...state
+      };
+      const json = JSON.stringify(backup, null, 2);
+      const today = new Date().toISOString().slice(0, 10);
+      downloadFile(json, `評語工具進度備份_${today}.json`, 'application/json;charset=utf-8;');
+      showToast('已下載進度備份檔！可傳到其他裝置按「載入進度」繼續編輯');
+    });
+
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      document.getElementById('importBackupInput').click();
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || typeof parsed !== 'object' || !parsed.studentsData || typeof parsed.studentsData !== 'object') {
+            throw new Error('invalid');
+          }
+          state.totalStudents = Math.max(1, parseInt(parsed.totalStudents, 10) || state.totalStudents || 30);
+          state.currentId = Math.max(1, Math.min(state.totalStudents, parseInt(parsed.currentId, 10) || 1));
+          state.studentsData = parsed.studentsData;
+          state.customTags = Array.isArray(parsed.customTags) ? parsed.customTags : [];
+          if (typeof parsed.tone === 'string' && TONES.includes(parsed.tone)) state.tone = parsed.tone;
+          if (typeof parsed.wordCount === 'string' && WORD_COUNTS.includes(parsed.wordCount)) state.wordCount = parsed.wordCount;
+          saveState();
+          renderAll();
+
+          const values = Object.values(state.studentsData);
+          const tagged = values.filter(d => d && Array.isArray(d.tags) && d.tags.length > 0).length;
+          const done = values.filter(d => d && typeof d.comment === 'string' && d.comment.trim().length > 0).length;
+          showToast(`已成功載入進度！（${tagged} 位已選標籤、${done} 位已有評語）`);
+        } catch (err) {
+          showToast('檔案格式不正確，請選擇本工具匯出的 .json 備份檔');
+        }
+      };
+      reader.onerror = () => {
+        showToast('讀取檔案失敗，請重試');
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
     });
 
     document.getElementById('exportPromptJsonBtn').addEventListener('click', () => {
